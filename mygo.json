@@ -2,7 +2,7 @@
   "name": "MyMD",
   "slug": "mymd",
   "identifier": "com.mymd.editor",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "license": "MIT",
   "main": "./cmd/mymd",
   "out": "dist",
@@ -10,10 +10,17 @@
   "macos": {
     "icon": "resources/icon.icns"
   },
-  "resources": ["LICENSE-ARCMD", "third_party"],
+  "resources": [
+    "LICENSE-ARCMD",
+    "third_party"
+  ],
   "fileAssociations": [
     {
-      "ext": ["md", "markdown", "mdx"],
+      "ext": [
+        "md",
+        "markdown",
+        "mdx"
+      ],
       "name": "Markdown Document",
       "mimeType": "text/markdown",
       "role": "Editor"
