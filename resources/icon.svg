@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Soft ambient drop shadow matching macOS HIG icon canvas (824x824 inset 100px) -->
+    <filter id="macos-shadow" x="-10%" y="-8%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#09090B" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#09090B" flood-opacity="0.08"/>
+    </filter>
+    <!-- Warm editorial paper surface -->
+    <linearGradient id="paper-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDFCFA"/>
+      <stop offset="55%" stop-color="#F7F5F0"/>
+      <stop offset="100%" stop-color="#EFECE5"/>
+    </linearGradient>
+    <!-- Subtle inner top specular highlight -->
+    <linearGradient id="paper-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0.08"/>
+    </linearGradient>
+    <!-- Subtle Swiss blue cursor gradient -->
+    <linearGradient id="cursor-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- macOS Big Sur / Sonoma / Sequoia squircle silhouette (inset 100px, 824x824, rx=185) -->
+  <g filter="url(#macos-shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#paper-bg)"/>
+    <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" ry="183.5" fill="none" stroke="url(#paper-rim)" stroke-width="3"/>
+  </g>
+
+  <!-- Minimalist geometric Markdown "M" monogram -->
+  <path
+    d="M250 676 V348 H318 L434 504 L550 348 H618 V676 H552 V458 L434 612 L316 458 V676 Z"
+    fill="#18181B"
+  />
+
+  <!-- Crisp geometric downward arrow (Markdown symbol) -->
+  <g fill="#18181B">
+    <!-- Vertical stem -->
+    <rect x="698" y="348" width="54" height="218" rx="4"/>
+    <!-- Sharp triangular arrowhead -->
+    <polygon points="656,554 794,554 725,676"/>
+  </g>
+
+  <!-- Signature Swiss-blue vertical typing cursor bar -->
+  <rect x="816" y="348" width="22" height="328" rx="11" fill="url(#cursor-blue)"/>
+</svg>

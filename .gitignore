@@ -1,0 +1,14 @@
+# Build & distribution outputs
+dist/
+build/
+*.app
+mymd
+
+# Reference & local offline cache
+_ref_arcmd/
+.gomodcache/
+
+# OS & editor files
+.DS_Store
+*.swp
+*.swo
