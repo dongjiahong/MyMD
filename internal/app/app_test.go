@@ -171,3 +171,55 @@ func TestHeadlessViewRender(t *testing.T) {
 	defer tester.Close()
 	tester.Frame()
 }
+
+func TestIMECompositionInUntitledTabDoesNotDuplicatePreedit(t *testing.T) {
+	dir := t.TempDir()
+	a, err := New(Config{ConfigDir: filepath.Join(dir, "cfg")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tester := ui.NewTester(func() { a.View() }, 1000, 700)
+	defer tester.Close()
+	tester.Frame()
+
+	tab := a.ActiveTab()
+	if tab == nil || tab.ed == nil {
+		t.Fatal("expected active untitled tab with editor")
+	}
+
+	// Simulate an already-edited untitled document (e.g. after typing "3." + " "
+	// to form an ordered list item), so tab.ed.Version() != tab.savedVer and
+	// tab.dirty() inspects the content on every tab bar re-render.
+	tab.ed.ReplaceText(nil, "3.")
+	tab.ed.ReplaceText(nil, " ")
+	tester.Frame()
+
+	// Simulate macOS Pinyin IME typing "s" -> "sh" -> "shi", rendering between
+	// keystrokes just like the real event loop.
+	for _, preedit := range []string{"s", "sh", "shi"} {
+		n := ui.UTF16Len(preedit)
+		tab.ed.SetMarkedText(nil, preedit, ui.TextInputRange{Start: n, End: n})
+		tester.Frame()
+
+		if !tab.ed.Composing() {
+			t.Fatalf("expected editor to remain composing after preedit %q", preedit)
+		}
+		if _, ok := tab.ed.MarkedRange(); !ok {
+			t.Fatalf("expected active marked range after preedit %q", preedit)
+		}
+		if got := tab.ed.Doc.PlainText(); got != preedit {
+			t.Fatalf("after preedit %q: got %q, want %q", preedit, got, preedit)
+		}
+	}
+
+	// Commit Chinese candidate "是".
+	tab.ed.ReplaceText(nil, "是")
+	tester.Frame()
+
+	if tab.ed.Composing() {
+		t.Fatal("expected composition to end after committing candidate")
+	}
+	if got := tab.ed.Doc.PlainText(); got != "是" {
+		t.Fatalf("after commit: got %q, want %q", got, "是")
+	}
+}

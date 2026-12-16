@@ -149,7 +149,7 @@ func (a *App) OpenFile(filePath string) (*Tab, error) {
 	}
 	content := string(data)
 	// Reuse the single clean untitled tab if it's the only tab and completely empty.
-	if len(a.tabs) == 1 && a.tabs[0].path == "" && !a.tabs[0].dirty() && strings.TrimSpace(a.tabs[0].currentMarkdown()) == "" {
+	if len(a.tabs) == 1 && a.tabs[0].path == "" && !a.tabs[0].dirty() && strings.TrimSpace(a.tabs[0].committedMarkdown()) == "" {
 		a.tabs[0].close()
 		a.nextTabID++
 		t := newTab(a.nextTabID, abs, content)
@@ -423,6 +423,9 @@ func (a *App) scheduleAutosave(t *Tab) {
 	if t == nil || t.path == "" || a.mainCx == nil {
 		return
 	}
+	if !t.sourceMode && t.ed != nil && t.ed.Composing() {
+		return
+	}
 	if a.autosaveC != nil {
 		a.autosaveC()
 		a.autosaveC = nil
@@ -430,7 +433,7 @@ func (a *App) scheduleAutosave(t *Tab) {
 	t.autosaveDue = time.Now().Add(1500 * time.Millisecond)
 	a.autosaveC = a.mainCx.After(1500*time.Millisecond, func() {
 		a.autosaveC = nil
-		if t.path != "" && t.dirty() {
+		if t.path != "" && t.dirty() && (t.sourceMode || t.ed == nil || !t.ed.Composing()) {
 			if err := t.save(); err == nil {
 				a.notifyChanged()
 			}

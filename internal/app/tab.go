@@ -89,9 +89,21 @@ func (t *Tab) dirty() bool {
 		if t.ed.Version() == t.savedVer {
 			return false
 		}
-		return strings.TrimSpace(t.currentMarkdown()) != ""
+		return strings.TrimSpace(t.committedMarkdown()) != ""
 	}
 	return t.ed.Version() != t.savedVer
+}
+
+// committedMarkdown returns the serialized Markdown of the committed document
+// without mutating active IME composition state (safe to call during UI render).
+func (t *Tab) committedMarkdown() string {
+	if t.sourceMode {
+		return editor.NormalizeLineEndings(t.sourceText, t.lineEnding)
+	}
+	if t.ed == nil {
+		return ""
+	}
+	return editor.ExportMarkdownWithLineEnding(t.ed.Committed(), t.lineEnding)
 }
 
 func (t *Tab) currentMarkdown() string {
